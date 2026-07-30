@@ -8,7 +8,7 @@ import '../styles/global.css';
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>JSON_LAB | Modular Architect Utility</title>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&amp;family=Inter:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=Inter:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
     <style>
         body { background-color: #000000; color: #ffffff; font-family: var(--font-headline); }
         .brutalist-border { border: 3px solid white; }
@@ -31,17 +31,6 @@ import '../styles/global.css';
             <div class="h-8 w-1 bg-white"></div>
             <span class="font-black text-xs uppercase tracking-widest bg-primary text-black px-2 py-0.5">V.BRUTAL-2.4</span>
         </div>
-        <div class="flex items-center gap-8">
-            <button class="flex items-center gap-2 font-black uppercase text-xs tracking-widest hover:text-primary transition-colors">
-                <span class="material-symbols-outlined">history</span>
-                <span>History</span>
-            </button>
-            <button class="flex items-center gap-2 font-black uppercase text-xs tracking-widest hover:text-primary transition-colors">
-                <span class="material-symbols-outlined">settings</span>
-                <span>Settings</span>
-            </button>
-            <div class="w-10 h-10 border-2 border-white bg-secondary"></div>
-        </div>
     </header>
     <div class="flex-1 p-[var(--spacing-edge-margin)] relative flex flex-col gap-[var(--spacing-gutter)] max-w-[var(--spacing-container-max)] mx-auto w-full overflow-hidden">
         <div class="flex-1 grid grid-cols-12 gap-[var(--spacing-gutter)] min-h-0">
@@ -58,13 +47,99 @@ import '../styles/global.css';
                 <div class="h-12 bg-white border-b-4 border-white flex items-center px-4 justify-between">
                     <span class="font-black text-xs uppercase tracking-widest text-black">Untitled_Schema.json</span>
                 </div>
-                <div class="flex-1 flex relative">
-                    <textarea class="code-input flex-1 bg-transparent p-6 outline-none resize-none font-[var(--font-data)] text-sm text-primary placeholder:text-white/10 custom-scroll" placeholder='{ "key": "INPUT_DATA_HERE..." }' spellcheck="false"></textarea>
+                <div class="flex-1 flex relative json-editor-font text-sm">
+                    <div id="highlight-backdrop" class="absolute inset-0 p-6 whitespace-pre-wrap break-words pointer-events-none custom-scroll overflow-auto"></div>
+                    <textarea id="json-input" class="absolute inset-0 w-full h-full bg-transparent p-6 outline-none resize-none text-transparent caret-white custom-scroll json-editor-font" placeholder='{ "key": "INPUT_DATA_HERE..." }' spellcheck="false"></textarea>
                     <div class="scanline"></div>
                 </div>
+                <div class="h-16 flex gap-4 p-4 border-t-2 border-white bg-surface">
+                    <button id="format-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-primary hover:text-black transition-all">Ordenar</button>
+                    <button id="visualize-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-secondary hover:text-black transition-all">Visualizar</button>
+                </div>
+                <div id="error-container" class="hidden p-4 border-t-2 border-[#FF003C] bg-[#2a000c] text-[#FF003C] font-bold text-sm uppercase"></div>
             </div>
         </div>
     </div>
 </main>
+<script>
+    const jsonInput = document.getElementById('json-input');
+    const backdrop = document.getElementById('highlight-backdrop');
+    const formatBtn = document.getElementById('format-btn');
+    const visualizeBtn = document.getElementById('visualize-btn');
+    const errorContainer = document.getElementById('error-container');
+
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightJSON(text) {
+        if (!text) return '';
+        // Basic semantic highlighting based on regex
+        return text
+            .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|\b\d+\b)/g, (match) => {
+                let color = '#ffffff'; // Default string/struct
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        color = '#00FFFF'; // Key (Cyan)
+                    } else {
+                        color = '#ffffff'; // Value String
+                    }
+                } else {
+                    color = '#39FF14'; // Number/Bool/Null (Neon Green)
+                }
+                return `<span style="color: ${color}">${escapeHtml(match)}</span>`;
+            });
+    }
+
+    function syncScroll() {
+        backdrop.scrollTop = jsonInput.scrollTop;
+        backdrop.scrollLeft = jsonInput.scrollLeft;
+    }
+
+    jsonInput.addEventListener('input', () => {
+        const text = jsonInput.value;
+        backdrop.innerHTML = highlightJSON(text);
+        syncScroll();
+    });
+
+    jsonInput.addEventListener('scroll', syncScroll);
+
+    function showError(message) {
+        errorContainer.textContent = message;
+        errorContainer.classList.remove('hidden');
+    }
+
+    function clearError() {
+        errorContainer.textContent = '';
+        errorContainer.classList.add('hidden');
+    }
+
+    function getParsedJson() {
+        clearError();
+        try {
+            const rawValue = jsonInput.value;
+            if (!rawValue.trim()) return null;
+            return JSON.parse(rawValue);
+        } catch (e) {
+            showError('Parece que el JSON tiene un error: ' + e.message + '. Por favor revisa la sintaxis.');
+            return null;
+        }
+    }
+
+    formatBtn.addEventListener('click', () => {
+        const parsed = getParsedJson();
+        if (parsed) {
+            jsonInput.value = JSON.stringify(parsed, null, 4);
+            jsonInput.dispatchEvent(new Event('input'));
+        }
+    });
+
+    visualizeBtn.addEventListener('click', () => {
+        const parsed = getParsedJson();
+        if (parsed) {
+            console.log('JSON validado, listo para visualizar:', parsed);
+        }
+    });
+</script>
 </body>
 </html>

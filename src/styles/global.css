@@ -17,5 +17,9 @@
   --spacing-sidebar-width: 260px;
   
   --font-headline: 'Inter', sans-serif;
-  --font-data: 'JetBrains Mono', monospace;
+  --font-data: 'Andale Mono', 'Courier New', monospace;
+}
+
+.json-editor-font {
+  font-family: 'IBM Plex Mono', 'Fira Code', monospace !important;
 }
