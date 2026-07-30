@@ -1,0 +1,146 @@
+---
+---
+<html lang="es" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>JSON Visualizer | Brutalist Lab</title>
+		<style>
+			body {
+				background-color: #000000;
+				color: #ffffff;
+				font-family: 'Courier New', Courier, monospace;
+				margin: 0;
+				padding: 32px;
+				min-height: 100vh;
+			}
+			textarea {
+				background-color: #000000;
+				color: #00FFFF;
+				border: 4px solid #ffffff;
+				padding: 24px;
+				width: 100%;
+				height: 400px;
+				font-family: 'Courier New', Courier, monospace;
+				font-size: 16px;
+				outline: none;
+				resize: none;
+			}
+			h1 {
+				font-size: 48px;
+				text-transform: uppercase;
+				letter-spacing: -2px;
+				margin-bottom: 32px;
+			}
+            button {
+                background-color: #000000;
+                color: #ffffff;
+                border: 4px solid #ffffff;
+                padding: 16px 32px;
+                font-size: 20px;
+                text-transform: uppercase;
+                cursor: pointer;
+                margin-top: 16px;
+                margin-right: 16px;
+                font-family: 'Courier New', Courier, monospace;
+                font-weight: bold;
+            }
+            button:hover {
+                background-color: #ffffff;
+                color: #000000;
+            }
+            #error-container {
+                border: 4px solid #FF003C;
+                padding: 16px;
+                margin-top: 16px;
+                display: none;
+                color: #FF003C;
+                font-weight: bold;
+            }
+            #visualization-area {
+                margin-top: 32px;
+            }
+            .node-card {
+                border: 2px solid #ffffff;
+                padding: 16px;
+                margin: 8px;
+                background: #000;
+            }
+            .node-key {
+                color: #00FFFF;
+                font-weight: bold;
+                margin-right: 8px;
+            }
+            .node-value {
+                color: #FFFFFF;
+            }
+		</style>
+	</head>
+	<body>
+		<h1>JSON Visualizer</h1>
+		<textarea placeholder='{ "input": "PASTE_JSON_HERE" }'></textarea>
+        <button id="format-btn">Ordenar JSON</button>
+        <button id="render-btn">Visualizar</button>
+        <div id="error-container"></div>
+        <div id="visualization-area"></div>
+
+        <script>
+            const textarea = document.querySelector('textarea');
+            const formatBtn = document.getElementById('format-btn');
+            const renderBtn = document.getElementById('render-btn');
+            const errorContainer = document.getElementById('error-container');
+            const visualizationArea = document.getElementById('visualization-area');
+
+            formatBtn.addEventListener('click', () => {
+                errorContainer.style.display = 'none';
+                try {
+                    const data = JSON.parse(textarea.value);
+                    textarea.value = JSON.stringify(data, null, 2);
+                } catch (e) {
+                    errorContainer.style.display = 'block';
+                    errorContainer.innerText = 'Parece que el JSON no es válido. ' + e.message;
+                }
+            });
+
+            function renderNode(key, value, container) {
+                const div = document.createElement('div');
+                div.className = 'node-card';
+                
+                const keySpan = document.createElement('span');
+                keySpan.className = 'node-key';
+                keySpan.innerText = key ? key + ': ' : '';
+                div.appendChild(keySpan);
+
+                if (value !== null && typeof value === 'object') {
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'node-value';
+                    valueSpan.innerText = Array.isArray(value) ? '[...]' : '{...}';
+                    div.appendChild(valueSpan);
+                    
+                    for (const k in value) {
+                        renderNode(k, value[k], div);
+                    }
+                } else {
+                    const valueSpan = document.createElement('span');
+                    valueSpan.className = 'node-value';
+                    valueSpan.innerText = JSON.stringify(value);
+                    div.appendChild(valueSpan);
+                }
+                
+                container.appendChild(div);
+            }
+
+            renderBtn.addEventListener('click', () => {
+                errorContainer.style.display = 'none';
+                visualizationArea.innerHTML = '';
+                try {
+                    const data = JSON.parse(textarea.value);
+                    renderNode('ROOT', data, visualizationArea);
+                } catch (e) {
+                    errorContainer.style.display = 'block';
+                    errorContainer.innerText = 'Parece que el JSON no es válido. ' + e.message;
+                }
+            });
+        </script>
+	</body>
+</html>
