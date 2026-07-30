@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #00f0ff;
+  --color-secondary: #00ff41;
+  --color-surface: #000000;
+  --color-surface-container: #0a0a0a;
+  --color-outline: #ffffff;
+  --color-on-surface: #ffffff;
+  --color-error: #ff003c;
+  
+  --spacing-container-max: 1600px;
+  --spacing-inspector-width: 320px;
+  --spacing-base-unit: 8px;
+  --spacing-edge-margin: 32px;
+  --spacing-gutter: 24px;
+  --spacing-sidebar-width: 260px;
+  
+  --font-headline: 'Inter', sans-serif;
+  --font-data: 'JetBrains Mono', monospace;
+}

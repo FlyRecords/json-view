@@ -1,146 +1,70 @@
 ---
+import '../styles/global.css';
 ---
-<html lang="es" class="dark">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>JSON Visualizer | Brutalist Lab</title>
-		<style>
-			body {
-				background-color: #000000;
-				color: #ffffff;
-				font-family: 'Courier New', Courier, monospace;
-				margin: 0;
-				padding: 32px;
-				min-height: 100vh;
-			}
-			textarea {
-				background-color: #000000;
-				color: #00FFFF;
-				border: 4px solid #ffffff;
-				padding: 24px;
-				width: 100%;
-				height: 400px;
-				font-family: 'Courier New', Courier, monospace;
-				font-size: 16px;
-				outline: none;
-				resize: none;
-			}
-			h1 {
-				font-size: 48px;
-				text-transform: uppercase;
-				letter-spacing: -2px;
-				margin-bottom: 32px;
-			}
-            button {
-                background-color: #000000;
-                color: #ffffff;
-                border: 4px solid #ffffff;
-                padding: 16px 32px;
-                font-size: 20px;
-                text-transform: uppercase;
-                cursor: pointer;
-                margin-top: 16px;
-                margin-right: 16px;
-                font-family: 'Courier New', Courier, monospace;
-                font-weight: bold;
-            }
-            button:hover {
-                background-color: #ffffff;
-                color: #000000;
-            }
-            #error-container {
-                border: 4px solid #FF003C;
-                padding: 16px;
-                margin-top: 16px;
-                display: none;
-                color: #FF003C;
-                font-weight: bold;
-            }
-            #visualization-area {
-                margin-top: 32px;
-            }
-            .node-card {
-                border: 2px solid #ffffff;
-                padding: 16px;
-                margin: 8px;
-                background: #000;
-            }
-            .node-key {
-                color: #00FFFF;
-                font-weight: bold;
-                margin-right: 8px;
-            }
-            .node-value {
-                color: #FFFFFF;
-            }
-		</style>
-	</head>
-	<body>
-		<h1>JSON Visualizer</h1>
-		<textarea placeholder='{ "input": "PASTE_JSON_HERE" }'></textarea>
-        <button id="format-btn">Ordenar JSON</button>
-        <button id="render-btn">Visualizar</button>
-        <div id="error-container"></div>
-        <div id="visualization-area"></div>
-
-        <script>
-            const textarea = document.querySelector('textarea');
-            const formatBtn = document.getElementById('format-btn');
-            const renderBtn = document.getElementById('render-btn');
-            const errorContainer = document.getElementById('error-container');
-            const visualizationArea = document.getElementById('visualization-area');
-
-            formatBtn.addEventListener('click', () => {
-                errorContainer.style.display = 'none';
-                try {
-                    const data = JSON.parse(textarea.value);
-                    textarea.value = JSON.stringify(data, null, 2);
-                } catch (e) {
-                    errorContainer.style.display = 'block';
-                    errorContainer.innerText = 'Parece que el JSON no es válido. ' + e.message;
-                }
-            });
-
-            function renderNode(key, value, container) {
-                const div = document.createElement('div');
-                div.className = 'node-card';
-                
-                const keySpan = document.createElement('span');
-                keySpan.className = 'node-key';
-                keySpan.innerText = key ? key + ': ' : '';
-                div.appendChild(keySpan);
-
-                if (value !== null && typeof value === 'object') {
-                    const valueSpan = document.createElement('span');
-                    valueSpan.className = 'node-value';
-                    valueSpan.innerText = Array.isArray(value) ? '[...]' : '{...}';
-                    div.appendChild(valueSpan);
-                    
-                    for (const k in value) {
-                        renderNode(k, value[k], div);
-                    }
-                } else {
-                    const valueSpan = document.createElement('span');
-                    valueSpan.className = 'node-value';
-                    valueSpan.innerText = JSON.stringify(value);
-                    div.appendChild(valueSpan);
-                }
-                
-                container.appendChild(div);
-            }
-
-            renderBtn.addEventListener('click', () => {
-                errorContainer.style.display = 'none';
-                visualizationArea.innerHTML = '';
-                try {
-                    const data = JSON.parse(textarea.value);
-                    renderNode('ROOT', data, visualizationArea);
-                } catch (e) {
-                    errorContainer.style.display = 'block';
-                    errorContainer.innerText = 'Parece que el JSON no es válido. ' + e.message;
-                }
-            });
-        </script>
-	</body>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>JSON_LAB | Modular Architect Utility</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&amp;family=Inter:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #000000; color: #ffffff; font-family: var(--font-headline); }
+        .brutalist-border { border: 3px solid white; }
+        .brutalist-shadow { box-shadow: 8px 8px 0px 0px #00f0ff; }
+        .brutalist-shadow-secondary { box-shadow: 8px 8px 0px 0px #00ff41; }
+        .code-input::selection { background: #00f0ff; color: #000000; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+        .scanline { width: 100%; height: 4px; background: rgba(0, 240, 255, 0.2); position: absolute; top: 0; left: 0; pointer-events: none; animation: scan 4s linear infinite; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        .custom-scroll::-webkit-scrollbar { width: 12px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #000; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #fff; border: 3px solid #000; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col overflow-hidden">
+<main class="flex-1 flex flex-col h-screen relative">
+    <header class="flex justify-between items-center px-[var(--spacing-edge-margin)] h-20 w-full border-b-4 border-white bg-surface z-40">
+        <div class="flex items-center gap-6">
+            <h1 class="font-black text-3xl italic uppercase tracking-tighter">JSON_<span class="text-primary">LAB</span></h1>
+            <div class="h-8 w-1 bg-white"></div>
+            <span class="font-black text-xs uppercase tracking-widest bg-primary text-black px-2 py-0.5">V.BRUTAL-2.4</span>
+        </div>
+        <div class="flex items-center gap-8">
+            <button class="flex items-center gap-2 font-black uppercase text-xs tracking-widest hover:text-primary transition-colors">
+                <span class="material-symbols-outlined">history</span>
+                <span>History</span>
+            </button>
+            <button class="flex items-center gap-2 font-black uppercase text-xs tracking-widest hover:text-primary transition-colors">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Settings</span>
+            </button>
+            <div class="w-10 h-10 border-2 border-white bg-secondary"></div>
+        </div>
+    </header>
+    <div class="flex-1 p-[var(--spacing-edge-margin)] relative flex flex-col gap-[var(--spacing-gutter)] max-w-[var(--spacing-container-max)] mx-auto w-full overflow-hidden">
+        <div class="flex-1 grid grid-cols-12 gap-[var(--spacing-gutter)] min-h-0">
+            <div class="col-span-3 flex flex-col gap-[var(--spacing-gutter)]">
+                <div class="bg-surface p-8 brutalist-border brutalist-shadow flex-1">
+                    <span class="font-black text-[10px] uppercase tracking-[0.3em] text-primary block mb-6">INGESTION_PROTOCOL</span>
+                    <h3 class="font-black text-4xl uppercase tracking-tighter leading-none mb-4">Input<br/>Logic</h3>
+                    <p class="text-sm font-bold text-white/60 leading-relaxed mb-8 uppercase">
+                        Paste your raw JSON into the central nexus. Our parser handles deep nesting and complex arrays with zero-latency.
+                    </p>
+                </div>
+            </div>
+            <div class="col-span-9 flex flex-col bg-surface-container brutalist-border relative group">
+                <div class="h-12 bg-white border-b-4 border-white flex items-center px-4 justify-between">
+                    <span class="font-black text-xs uppercase tracking-widest text-black">Untitled_Schema.json</span>
+                </div>
+                <div class="flex-1 flex relative">
+                    <textarea class="code-input flex-1 bg-transparent p-6 outline-none resize-none font-[var(--font-data)] text-sm text-primary placeholder:text-white/10 custom-scroll" placeholder='{ "key": "INPUT_DATA_HERE..." }' spellcheck="false"></textarea>
+                    <div class="scanline"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
 </html>
