@@ -1,0 +1,145 @@
+---
+import '../styles/global.css';
+---
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>JSON_LAB | Modular Architect Utility</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&amp;family=Inter:wght@400;700;900&amp;display=swap" rel="stylesheet"/>
+    <style>
+        body { background-color: #000000; color: #ffffff; font-family: var(--font-headline); }
+        .brutalist-border { border: 3px solid white; }
+        .brutalist-shadow { box-shadow: 8px 8px 0px 0px #00f0ff; }
+        .brutalist-shadow-secondary { box-shadow: 8px 8px 0px 0px #00ff41; }
+        .code-input::selection { background: #00f0ff; color: #000000; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 700, 'GRAD' 0, 'opsz' 24; }
+        .scanline { width: 100%; height: 4px; background: rgba(0, 240, 255, 0.2); position: absolute; top: 0; left: 0; pointer-events: none; animation: scan 4s linear infinite; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        .custom-scroll::-webkit-scrollbar { width: 12px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #000; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #fff; border: 3px solid #000; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col overflow-hidden">
+<main class="flex-1 flex flex-col h-screen relative">
+    <header class="flex justify-between items-center px-[var(--spacing-edge-margin)] h-20 w-full border-b-4 border-white bg-surface z-40">
+        <div class="flex items-center gap-6">
+            <h1 class="font-black text-3xl italic uppercase tracking-tighter">JSON_<span class="text-primary">LAB</span></h1>
+            <div class="h-8 w-1 bg-white"></div>
+            <span class="font-black text-xs uppercase tracking-widest bg-primary text-black px-2 py-0.5">V.BRUTAL-2.4</span>
+        </div>
+    </header>
+    <div class="flex-1 p-[var(--spacing-edge-margin)] relative flex flex-col gap-[var(--spacing-gutter)] max-w-[var(--spacing-container-max)] mx-auto w-full overflow-hidden">
+        <div class="flex-1 grid grid-cols-12 gap-[var(--spacing-gutter)] min-h-0">
+            <div class="col-span-3 flex flex-col gap-[var(--spacing-gutter)]">
+                <div class="bg-surface p-8 brutalist-border brutalist-shadow flex-1">
+                    <span class="font-black text-[10px] uppercase tracking-[0.3em] text-primary block mb-6">INGESTION_PROTOCOL</span>
+                    <h3 class="font-black text-4xl uppercase tracking-tighter leading-none mb-4">Input<br/>Logic</h3>
+                    <p class="text-sm font-bold text-white/60 leading-relaxed mb-8 uppercase">
+                        Paste your raw JSON into the central nexus. Our parser handles deep nesting and complex arrays with zero-latency.
+                    </p>
+                </div>
+            </div>
+            <div class="col-span-9 flex flex-col bg-surface-container brutalist-border relative group">
+                <div class="h-12 bg-white border-b-4 border-white flex items-center px-4 justify-between">
+                    <span class="font-black text-xs uppercase tracking-widest text-black">Untitled_Schema.json</span>
+                </div>
+                <div class="flex-1 flex relative json-editor-font text-sm">
+                    <div id="highlight-backdrop" class="absolute inset-0 p-6 whitespace-pre-wrap break-words pointer-events-none custom-scroll overflow-auto"></div>
+                    <textarea id="json-input" class="absolute inset-0 w-full h-full bg-transparent p-6 outline-none resize-none text-transparent caret-white custom-scroll json-editor-font" placeholder='{ "key": "INPUT_DATA_HERE..." }' spellcheck="false"></textarea>
+                    <div class="scanline"></div>
+                </div>
+                <div class="h-16 flex gap-4 p-4 border-t-2 border-white bg-surface">
+                    <button id="format-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-primary hover:text-black transition-all">Ordenar</button>
+                    <button id="visualize-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-secondary hover:text-black transition-all">Visualizar</button>
+                </div>
+                <div id="error-container" class="hidden p-4 border-t-2 border-[#FF003C] bg-[#2a000c] text-[#FF003C] font-bold text-sm uppercase"></div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    const jsonInput = document.getElementById('json-input');
+    const backdrop = document.getElementById('highlight-backdrop');
+    const formatBtn = document.getElementById('format-btn');
+    const visualizeBtn = document.getElementById('visualize-btn');
+    const errorContainer = document.getElementById('error-container');
+
+    function escapeHtml(text) {
+        return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightJSON(text) {
+        if (!text) return '';
+        // Basic semantic highlighting based on regex
+        return text
+            .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|\b\d+\b)/g, (match) => {
+                let color = '#ffffff'; // Default string/struct
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        color = '#00FFFF'; // Key (Cyan)
+                    } else {
+                        color = '#ffffff'; // Value String
+                    }
+                } else {
+                    color = '#39FF14'; // Number/Bool/Null (Neon Green)
+                }
+                return `<span style="color: ${color}">${escapeHtml(match)}</span>`;
+            });
+    }
+
+    function syncScroll() {
+        backdrop.scrollTop = jsonInput.scrollTop;
+        backdrop.scrollLeft = jsonInput.scrollLeft;
+    }
+
+    jsonInput.addEventListener('input', () => {
+        const text = jsonInput.value;
+        backdrop.innerHTML = highlightJSON(text);
+        syncScroll();
+    });
+
+    jsonInput.addEventListener('scroll', syncScroll);
+
+    function showError(message) {
+        errorContainer.textContent = message;
+        errorContainer.classList.remove('hidden');
+    }
+
+    function clearError() {
+        errorContainer.textContent = '';
+        errorContainer.classList.add('hidden');
+    }
+
+    function getParsedJson() {
+        clearError();
+        try {
+            const rawValue = jsonInput.value;
+            if (!rawValue.trim()) return null;
+            return JSON.parse(rawValue);
+        } catch (e) {
+            showError('Parece que el JSON tiene un error: ' + e.message + '. Por favor revisa la sintaxis.');
+            return null;
+        }
+    }
+
+    formatBtn.addEventListener('click', () => {
+        const parsed = getParsedJson();
+        if (parsed) {
+            jsonInput.value = JSON.stringify(parsed, null, 4);
+            jsonInput.dispatchEvent(new Event('input'));
+        }
+    });
+
+    visualizeBtn.addEventListener('click', () => {
+        const parsed = getParsedJson();
+        if (parsed) {
+            console.log('JSON validado, listo para visualizar:', parsed);
+        }
+    });
+</script>
+</body>
+</html>
