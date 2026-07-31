@@ -23,3 +23,40 @@
 .json-editor-font {
   font-family: 'IBM Plex Mono', 'Fira Code', monospace !important;
 }
+
+#visualizer-area {
+  padding: 24px;
+  color: white;
+  font-family: 'IBM Plex Mono', 'Fira Code', monospace;
+}
+
+
+/* Nuevos Estilos Semánticos */
+.semantic-component {
+  margin: 10px 0;
+}
+.brutalist-border {
+  border: 2px solid white;
+  padding: 16px;
+}
+.card-title {
+  font-weight: bold;
+  border-bottom: 2px solid white;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  color: #00FFFF;
+}
+.data-field {
+  padding: 4px;
+}
+.key {
+  color: #00FFFF;
+  font-weight: bold;
+}
+.value {
+  color: #39FF14;
+}
+.children-container {
+  margin-top: 10px;
+}
+

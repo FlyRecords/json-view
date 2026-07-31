@@ -52,9 +52,12 @@ import '../styles/global.css';
                     <textarea id="json-input" class="absolute inset-0 w-full h-full bg-transparent p-6 outline-none resize-none text-transparent caret-white custom-scroll json-editor-font" placeholder='{ "key": "INPUT_DATA_HERE..." }' spellcheck="false"></textarea>
                     <div class="scanline"></div>
                 </div>
-                <div class="h-16 flex gap-4 p-4 border-t-2 border-white bg-surface">
+                <div class="h-16 flex gap-4 p-4 border-t-2 border-white bg-surface" id="action-bar">
                     <button id="format-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-primary hover:text-black transition-all">Ordenar</button>
                     <button id="visualize-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-secondary hover:text-black transition-all">Visualizar</button>
+                </div>
+                <div class="h-16 flex gap-4 p-4 border-t-2 border-white bg-surface hidden" id="back-bar">
+                    <button id="back-btn" class="brutalist-border px-8 py-2 font-black uppercase text-xs tracking-widest hover:bg-white hover:text-black transition-all">← Atrás</button>
                 </div>
                 <div id="error-container" class="hidden p-4 border-t-2 border-[#FF003C] bg-[#2a000c] text-[#FF003C] font-bold text-sm uppercase"></div>
             </div>
@@ -62,11 +65,24 @@ import '../styles/global.css';
     </div>
 </main>
 <script>
+    import { parseJSONToTree } from '../lib/parser';
+    import { renderTree } from '../lib/renderer';
+
     const jsonInput = document.getElementById('json-input');
     const backdrop = document.getElementById('highlight-backdrop');
     const formatBtn = document.getElementById('format-btn');
     const visualizeBtn = document.getElementById('visualize-btn');
+    const backBtn = document.getElementById('back-btn');
+    const actionBar = document.getElementById('action-bar');
+    const backBar = document.getElementById('back-bar');
     const errorContainer = document.getElementById('error-container');
+    const visualizerArea = document.createElement('div');
+    visualizerArea.id = 'visualizer-area';
+    // Aplicamos clases para que tome el espacio disponible y tenga scroll
+    visualizerArea.classList.add('hidden', 'custom-scroll', 'flex-1', 'overflow-auto'); 
+    
+    const outputContainer = document.querySelector('.col-span-9');
+    outputContainer.insertBefore(visualizerArea, outputContainer.children[1]); // Insertar antes del editor
 
     function escapeHtml(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -74,18 +90,17 @@ import '../styles/global.css';
 
     function highlightJSON(text) {
         if (!text) return '';
-        // Basic semantic highlighting based on regex
         return text
             .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|\b\d+\b)/g, (match) => {
-                let color = '#ffffff'; // Default string/struct
+                let color = '#ffffff'; 
                 if (/^"/.test(match)) {
                     if (/:$/.test(match)) {
-                        color = '#00FFFF'; // Key (Cyan)
+                        color = '#00FFFF'; 
                     } else {
-                        color = '#ffffff'; // Value String
+                        color = '#ffffff'; 
                     }
                 } else {
-                    color = '#39FF14'; // Number/Bool/Null (Neon Green)
+                    color = '#39FF14'; 
                 }
                 return `<span style="color: ${color}">${escapeHtml(match)}</span>`;
             });
@@ -135,10 +150,31 @@ import '../styles/global.css';
     });
 
     visualizeBtn.addEventListener('click', () => {
-        const parsed = getParsedJson();
-        if (parsed) {
-            console.log('JSON validado, listo para visualizar:', parsed);
+        try {
+            const rawValue = jsonInput.value;
+            const tree = parseJSONToTree(rawValue);
+            visualizerArea.innerHTML = '';
+            visualizerArea.appendChild(renderTree(tree));
+            
+            // Cambiar modo
+            actionBar.classList.add('hidden');
+            backBar.classList.remove('hidden');
+            jsonInput.classList.add('hidden');
+            backdrop.classList.add('hidden');
+            visualizerArea.classList.remove('hidden');
+            clearError();
+        } catch (e) {
+            showError(e.message);
         }
+    });
+
+    backBtn.addEventListener('click', () => {
+        // Volver al modo edición
+        actionBar.classList.remove('hidden');
+        backBar.classList.add('hidden');
+        jsonInput.classList.remove('hidden');
+        backdrop.classList.remove('hidden');
+        visualizerArea.classList.add('hidden');
     });
 </script>
 </body>
