@@ -65,6 +65,7 @@ import '../styles/global.css';
     </div>
 </main>
 <script>
+    import panzoom from 'panzoom';
     import { parseJSONToTree } from '../lib/parser';
     import { renderTree } from '../lib/renderer';
 
@@ -76,13 +77,19 @@ import '../styles/global.css';
     const actionBar = document.getElementById('action-bar');
     const backBar = document.getElementById('back-bar');
     const errorContainer = document.getElementById('error-container');
+    const inputPanel = document.querySelector('.col-span-3');
+    const editorPanel = document.querySelector('.col-span-9');
+    
     const visualizerArea = document.createElement('div');
     visualizerArea.id = 'visualizer-area';
-    // Aplicamos clases para que tome el espacio disponible y tenga scroll
-    visualizerArea.classList.add('hidden', 'custom-scroll', 'flex-1', 'overflow-auto'); 
+    visualizerArea.classList.add('hidden', 'custom-scroll', 'flex-1', 'overflow-hidden', 'relative', 'bg-black'); 
     
-    const outputContainer = document.querySelector('.col-span-9');
-    outputContainer.insertBefore(visualizerArea, outputContainer.children[1]); // Insertar antes del editor
+    editorPanel.insertBefore(visualizerArea, editorPanel.children[1]);
+
+    const zoomer = panzoom(visualizerArea, {
+        maxZoom: 2,
+        minZoom: 0.5
+    });
 
     function escapeHtml(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -154,13 +161,19 @@ import '../styles/global.css';
             const rawValue = jsonInput.value;
             const tree = parseJSONToTree(rawValue);
             visualizerArea.innerHTML = '';
+            // RenderTree ahora retornará el lienzo
             visualizerArea.appendChild(renderTree(tree));
             
-            // Cambiar modo
+            // UI cambios
+            inputPanel.classList.add('hidden');
+            editorPanel.classList.replace('col-span-9', 'col-span-12');
             actionBar.classList.add('hidden');
             backBar.classList.remove('hidden');
-            jsonInput.classList.add('hidden');
-            backdrop.classList.add('hidden');
+            
+            // Ocultar editor
+            document.querySelector('.h-12').classList.add('hidden');
+            document.querySelector('.flex-1.flex.relative.json-editor-font').classList.add('hidden');
+            
             visualizerArea.classList.remove('hidden');
             clearError();
         } catch (e) {
@@ -169,11 +182,13 @@ import '../styles/global.css';
     });
 
     backBtn.addEventListener('click', () => {
-        // Volver al modo edición
+        // Volver UI
+        inputPanel.classList.remove('hidden');
+        editorPanel.classList.replace('col-span-12', 'col-span-9');
         actionBar.classList.remove('hidden');
         backBar.classList.add('hidden');
-        jsonInput.classList.remove('hidden');
-        backdrop.classList.remove('hidden');
+        document.querySelector('.h-12').classList.remove('hidden');
+        document.querySelector('.flex-1.flex.relative.json-editor-font').classList.remove('hidden');
         visualizerArea.classList.add('hidden');
     });
 </script>

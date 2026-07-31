@@ -56,7 +56,21 @@
 .value {
   color: #39FF14;
 }
-.children-container {
-  margin-top: 10px;
+/* Estilos para interactividad */
+.interactive {
+  cursor: pointer;
+}
+.interactive:hover {
+  background-color: white;
+  color: black;
+}
+.collapsed > .children-container {
+  display: none;
+}
+.collapsed > .card-title::after {
+  content: ' [+]';
+}
+.interactive::after {
+  content: ' [-]';
 }
 
