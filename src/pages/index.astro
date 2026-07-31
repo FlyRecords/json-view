@@ -88,8 +88,22 @@ import '../styles/global.css';
 
     const zoomer = panzoom(visualizerArea, {
         maxZoom: 2,
-        minZoom: 0.5
+        minZoom: 0.5,
+        // Mejoramos el filtro para ser más estrictos: solo permitir pan si NO es una tarjeta.
+        filter: function(e) {
+            const target = e.target;
+            // Si el target es una tarjeta o está dentro de una tarjeta, ignorar panzoom
+            return target.closest('.semantic-component') !== null;
+        }
     });
+
+    // Asegurar que el evento de clic en tarjetas no propague
+    visualizerArea.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.semantic-component')) {
+            e.stopPropagation();
+        }
+    }, true);
+
 
     function escapeHtml(text) {
         return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
